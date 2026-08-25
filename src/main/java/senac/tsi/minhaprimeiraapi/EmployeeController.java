@@ -1,11 +1,9 @@
 package senac.tsi.minhaprimeiraapi;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController("/employees")
 public class EmployeeController {
@@ -26,4 +24,20 @@ public class EmployeeController {
         return repository.save(newEmployee);
     }
 
-}
+    @GetMapping("/employees/{id}")
+    public Optional<Employee> getEmployeeById(@PathVariable Long id){
+        return repository.findById(id);
+    }
+
+    @PutMapping("/employees/{id}")
+    public Employee updateOrCreateEmployee(@RequestBody Employee newEmployee, @PathVariable Long id) {
+        return repository.findById(id)
+                .map(employee -> {
+                    employee.setName(newEmployee.getName());
+                    employee.setRole(newEmployee.getRole());
+                    return repository.save(employee);
+                })
+                .orElseGet(() -> {
+                    return repository.save(newEmployee);
+                });
+    }}

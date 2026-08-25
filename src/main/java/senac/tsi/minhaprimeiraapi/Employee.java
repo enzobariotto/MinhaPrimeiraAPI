@@ -16,9 +16,9 @@ public class Employee {
     public Employee() {
     }
 
-    public Employee(String role, String name) {
-        this.role = role;
+    public Employee(String name, String role) {
         this.name = name;
+        this.role = role;
     }
 
     public long getId() {
