@@ -25,8 +25,9 @@ public class EmployeeController {
     }
 
     @GetMapping("/employees/{id}")
-    public Optional<Employee> getEmployeeById(@PathVariable Long id){
-        return repository.findById(id);
+    public Employee getEmployeeById(@PathVariable Long id){
+        return repository.findById(id).orElseThrow(
+                () -> new EmployeeNotFoundException(id));
     }
 
     @PutMapping("/employees/{id}")
