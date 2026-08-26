@@ -40,4 +40,10 @@ public class EmployeeController {
                 .orElseGet(() -> {
                     return repository.save(newEmployee);
                 });
-    }}
+        }
+        @DeleteMapping("/employees/{id}")
+        void deleteEmployee(@PathVariable Long id)
+        {
+            repository.deleteById(id);
+        }
+    }
