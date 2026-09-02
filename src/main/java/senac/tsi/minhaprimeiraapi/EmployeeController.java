@@ -1,10 +1,14 @@
 package senac.tsi.minhaprimeiraapi;
 
+import org.hibernate.metamodel.model.domain.internal.EntityTypeImpl;
+import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -19,8 +23,15 @@ public class EmployeeController {
     }
 
     @GetMapping("/employees")
-    public List<Employee> getAllEmployess(){
-        return repository.findAll();
+    CollectionModel<EntityModel<Employee>> getAllEmployees() {
+    var employess = repository.findAll();
+        List<EntityModel<Employee>> employees = repository.findAll()
+                .stream().map(employee -> EntityModel.of(employee,
+                        linkTo(methodOn(EmployeeController.class).getEmployeeById(employee.getId())).withSelfRel(),
+                        linkTo(methodOn(EmployeeController.class).getAllEmployees()).withRel("employees")))
+                    .collect(Collectors.toList());
+
+        return CollectionModel.of(employees, linkTo(methodOn(EmployeeController.class).getAllEmployees()).withSelfRel());
     }
 
     @PostMapping("/employees")
@@ -35,7 +46,7 @@ public class EmployeeController {
 
         return EntityModel.of(employee,
                 linkTo(methodOn(EmployeeController.class).getEmployeeById(id)).withSelfRel(),
-                       linkTo(methodOn(EmployeeController.class).getAllEmployess()).withRel("employees"));
+                       linkTo(methodOn(EmployeeController.class).getAllEmployees()).withRel("employees"));
     }
 
     @PutMapping("/employees/{id}")
